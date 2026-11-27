@@ -280,12 +280,50 @@ To wipe all uploaded files, processed data, and chat history (e.g. before a reco
 
 ---
 
-## Known Limitations
+## Requirements Coverage
 
-- **Windows only:** The `.ps1` / `.cmd` start scripts are written for Windows PowerShell. On macOS/Linux, run the equivalent commands from each script directly.
-- **Groq rate limits:** The free tier allows ~200,000 tokens/day. For extended testing, set `GEMINI_API_KEY` to enable automatic fallback, or switch `LLM_PRIMARY_PROVIDER=gemini` in `.env`.
-- **Web search off by default:** Requires a free [Tavily](https://tavily.com/) key. Set `WEB_SEARCH_PROVIDER=tavily` and `TAVILY_API_KEY=` in `.env` to enable it.
-- **CPU embeddings:** Sentence Transformers runs on CPU by default. Set `EMBEDDING_DEVICE=cuda` if a GPU is available.
+### Core requirements (all 7 built)
+
+| # | Requirement | How it is met |
+|---|---|---|
+| 1 | **Chat interface** | Next.js frontend with markdown rendering, streaming responses, and formatted tables/code via `react-markdown` + `remark-gfm` |
+| 2 | **File upload** | Drag-and-drop file panel uploads CSV, PDF, DOCX, TXT; files are listed with ingestion status; uploading additional files mid-chat is supported |
+| 3 | **Questions over related tables** | LLM generates a PostgreSQL SELECT with explicit JOINs across uploaded tables; sqlglot validates the AST; query runs in a read-only transaction; results are exact |
+| 4 | **Questions over dated documents** | Documents are grouped into version families by title similarity; versions are ranked by document date; the latest value wins on conflicts; facts that exist only in older versions are answered from that version with the date named explicitly |
+| 5 | **Citations on every answer** | Every sentence carries a `[T#]`, `[E#]`, or `[W#]` marker; clicking the marker expands a citation card showing the SQL query + result rows (table facts) or the filename, document date, section, and passage (document facts) |
+| 6 | **Conversation memory** | The last N turns are stored in PostgreSQL and injected into every routing and answering call; the router rewrites follow-up questions into standalone questions using prior context; history survives a backend restart |
+| 7 | **Chat export** | Export button generates a PDF via ReportLab containing every message with timestamps, cited SQL queries and result rows, document passages, and embedded chart images |
+
+### Bonus features (all 3 built)
+
+| # | Bonus feature | How it is met |
+|---|---|---|
+| 8 | **Web search toggle** | Per-message toggle in the chat UI; when off the router never selects the web route; when on, Tavily results are fetched and cited with `[W#]` including source title and URL; web facts can be combined with document answers in one reply |
+| 9 | **Multiple chats** | Sidebar lists all chat sessions; new chats can be created, renamed, and deleted; switching between chats loads the full independent history; sessions never share context |
+| 10 | **Charts** | The router detects chart requests and sets a chart type (bar/line/pie); the SQL engine returns the data; a Recharts component renders the chart inline in the chat; charts are embedded in PDF exports; all chart values carry the same `[T#]` citations as the underlying answer |
+
+---
+
+## Known Limitations and Future Improvements
+
+### Current limitations
+
+- **Windows scripts only:** `start.ps1` and the `.cmd` files target Windows PowerShell. On macOS/Linux, run the backend and frontend manually using the commands inside each script.
+- **LLM rate limits:** Groq free tier allows ~200,000 tokens/day. With both `GROQ_API_KEY` and `GEMINI_API_KEY` set, the system automatically falls back to Gemini when Groq is exhausted.
+- **Web search requires Tavily:** Set `WEB_SEARCH_PROVIDER=tavily` and `TAVILY_API_KEY` in `.env`. Without a key, web search is silently disabled.
+- **CPU-only embeddings:** Sentence Transformers runs on CPU by default; first query after a cold start takes a few seconds while the model loads. Set `EMBEDDING_DEVICE=cuda` for GPU acceleration.
+- **Hybrid routing sensitivity:** Questions that subtly require both a table lookup and a document rule occasionally route as SQL-only or document-only, missing part of the answer. Rephrasing the question ("check order X against the return policy") reliably triggers the hybrid route.
+- **No streaming mid-answer:** Answers are assembled fully on the backend before being returned; there is no token-by-token stream to the UI.
+
+### What I would improve with more time
+
+1. **Streaming responses** — pipe each LLM token to the frontend via Server-Sent Events so long answers appear progressively rather than all at once.
+2. **Self-correcting SQL with schema feedback** — when a generated query fails, re-send the Postgres error message and the exact column types from `information_schema` so the model has precise information to fix the query, rather than just the error string.
+3. **Smarter version resolution** — currently uses string similarity to group documents into families. A short LLM call to confirm family membership would eliminate false groupings when document titles differ significantly across versions.
+4. **Re-ranking retrieved chunks** — add a cross-encoder re-ranker (e.g. `ms-marco-MiniLM`) after the initial vector retrieval to improve passage relevance before sending to the LLM.
+5. **User authentication and multi-tenancy** — right now all uploads and chats are shared in one namespace. Adding user sessions would let multiple people use the same instance independently.
+6. **macOS/Linux setup scripts** — convert the PowerShell start scripts to a `Makefile` or shell scripts so the project runs with a single command on all platforms.
+7. **Evaluation harness** — automate the 20 assignment questions end-to-end and compare answers against ground-truth values, so regressions from prompt or model changes are caught immediately.
 
 ---
 

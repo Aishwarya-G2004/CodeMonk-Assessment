@@ -1,0 +1,35 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Raw extracted assignment ZIP (original, kept unchanged; clean copy lives in assignment/)
+ml_intern_assignment/
+ml_intern_assignment.zip
+__MACOSX/
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Uploaded originals (local storage backend)
+backend/storage/*
+!backend/storage/.gitkeep
+
+# Node / Next.js (frontend/.gitignore has the details)
+node_modules/
+.next/
+.vercel/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db

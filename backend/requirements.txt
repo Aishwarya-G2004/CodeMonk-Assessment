@@ -1,0 +1,33 @@
+# Runtime dependencies. Exact versions are resolved and locked in Phase 2.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+pydantic>=2.9,<3
+pydantic-settings>=2.6,<3
+python-multipart>=0.0.18
+
+# Database
+sqlalchemy>=2.0.36,<2.1
+alembic>=1.14,<2
+psycopg[binary]>=3.2,<4
+pgvector>=0.3.6,<1
+
+# File processing
+pandas>=2.2,<3
+pymupdf>=1.25,<2
+python-docx>=1.1,<2
+
+# SQL safety (parse + validate generated SQL before execution)
+sqlglot>=25,<30
+
+# AI layer
+openai>=1.55,<3  # OpenAI-compatible client for Groq and Gemini
+langgraph>=0.2,<2
+sentence-transformers>=3.3,<6
+
+# HTTP / retries / web search (bonus)
+httpx>=0.27,<1
+tenacity>=9,<10
+
+# PDF export
+reportlab>=4.2,<5
+matplotlib>=3.9,<4

@@ -1,0 +1,24 @@
+[project]
+name = "voltkart-assistant-backend"
+version = "0.1.0"
+requires-python = ">=3.11,<3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "db: needs a reachable PostgreSQL with pgvector (DATABASE_URL)",
+    "llm: calls the real Groq API (GROQ_API_KEY)",
+    "evaluation: runs the assignment evaluation questions end to end",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Prompt text is prose; hard-wrapping it mid-sentence hurts readability more than long lines.
+"app/services/**/prompts.py" = ["E501"]

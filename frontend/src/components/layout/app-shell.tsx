@@ -124,21 +124,25 @@ export function AppShell() {
 
   return (
     <div className="flex h-full min-h-0">
-      <aside className="hidden w-80 shrink-0 border-r bg-sidebar md:block">{sidebar}</aside>
+      <aside className="sidebar-surface hidden w-72 shrink-0 bg-sidebar md:block">{sidebar}</aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border/60 bg-background/95 px-4 backdrop-blur-sm">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label="Open sidebar" />}>
               <PanelLeft />
             </SheetTrigger>
-            <SheetContent side="left" className="w-80 p-0">
+            <SheetContent side="left" className="sidebar-surface w-72 bg-sidebar p-0">
               <SheetTitle className="sr-only">Chats and files</SheetTitle>
               {sidebar}
             </SheetContent>
           </Sheet>
-          <Zap className="size-5 text-primary" aria-hidden />
-          <h1 className="truncate font-semibold">VoltKart Assistant</h1>
+          <div className="flex items-center gap-2">
+            <div className="flex size-7 items-center justify-center rounded-md bg-primary">
+              <Zap className="size-4 text-primary-foreground" aria-hidden />
+            </div>
+            <h1 className="truncate font-semibold tracking-tight">VoltKart Assistant</h1>
+          </div>
           <div className="ml-auto">
             <BackendStatus />
           </div>

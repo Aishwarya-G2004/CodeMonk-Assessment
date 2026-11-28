@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Globe, SendHorizontal } from "lucide-react";
+import { Download, Globe, SendHorizontal, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -78,21 +78,24 @@ export function ChatView({ chat, hasFiles, onEnsureChat, onMessagesChanged }: Pr
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-6">
           {messages.length === 0 && !stage && (
-            <div className="mt-10 text-center">
-              <h2 className="text-lg font-semibold">Ask about your data</h2>
+            <div className="mt-16 flex flex-col items-center text-center">
+              <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/20">
+                <Zap className="size-7 text-primary" aria-hidden />
+              </div>
+              <h2 className="text-xl font-semibold tracking-tight">Ask about your data</h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                 {hasFiles
-                  ? "Ask about the uploaded tables and documents. Every answer cites the file, date and section, or the tables and SQL it came from."
+                  ? "Ask about the uploaded tables and documents. Every answer cites the file, date and section, or the SQL it came from."
                   : "Start by uploading CSV tables and PDF, DOCX, TXT or Markdown documents in the sidebar."}
               </p>
               {hasFiles && (
-                <div className="mt-5 flex flex-col items-center gap-2">
+                <div className="mt-6 flex flex-col items-center gap-2">
                   {EXAMPLES.map((q) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => void send(q)}
-                      className="rounded-full border px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="rounded-full border border-border bg-card px-4 py-2 text-xs text-muted-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                     >
                       {q}
                     </button>
